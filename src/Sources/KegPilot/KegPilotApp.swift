@@ -687,44 +687,51 @@ struct LiveDownloads: View {
                     .font(.system(size: 10, weight: .medium)).foregroundStyle(theme.secondaryText)
                     .monospacedDigit()
             }
-            ForEach(downloads) { entry in
-                HStack(spacing: 8) {
-                    Image(systemName: entry.done ? "checkmark.circle.fill" : "arrow.down.circle")
-                        .font(.system(size: 11))
-                        .foregroundStyle(entry.done ? Color.green : theme.accent)
-                        .frame(width: 14)
-                    Text(entry.name)
-                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                        .foregroundStyle(theme.text)
-                        .lineLimit(1).truncationMode(.middle)
-                        .frame(width: 150, alignment: .leading)
-                        .help(entry.name)
-                    // Explicit capsule bar instead of a system `ProgressView`. A SwiftUI
-                    // `ProgressView` that is *born full* (an already-complete download when the
-                    // panel first renders — e.g. after reopening the app) ignores the `.tint`
-                    // applied that same frame and falls back to the system accent (blue). Drawing
-                    // the fill color directly guarantees a done bar is always green, whether it
-                    // finished live or was already complete at first paint.
-                    GeometryReader { geo in
-                        let barColor = entry.done ? Color.green : theme.accent
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(barColor.opacity(0.18))
-                            Capsule().fill(barColor)
-                                .frame(width: max(0, geo.size.width * entry.fraction))
+            // Cap the list height so a large batch (e.g. 21 upgrades) scrolls instead of
+            // growing the panel past the bottom of the screen.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 7) {
+                ForEach(downloads) { entry in
+                    HStack(spacing: 8) {
+                        Image(systemName: entry.done ? "checkmark.circle.fill" : "arrow.down.circle")
+                            .font(.system(size: 11))
+                            .foregroundStyle(entry.done ? Color.green : theme.accent)
+                            .frame(width: 14)
+                        Text(entry.name)
+                            .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                            .foregroundStyle(theme.text)
+                            .lineLimit(1).truncationMode(.middle)
+                            .frame(width: 150, alignment: .leading)
+                            .help(entry.name)
+                        // Explicit capsule bar instead of a system `ProgressView`. A SwiftUI
+                        // `ProgressView` that is *born full* (an already-complete download when the
+                        // panel first renders — e.g. after reopening the app) ignores the `.tint`
+                        // applied that same frame and falls back to the system accent (blue). Drawing
+                        // the fill color directly guarantees a done bar is always green, whether it
+                        // finished live or was already complete at first paint.
+                        GeometryReader { geo in
+                            let barColor = entry.done ? Color.green : theme.accent
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(barColor.opacity(0.18))
+                                Capsule().fill(barColor)
+                                    .frame(width: max(0, geo.size.width * entry.fraction))
+                            }
                         }
+                        .frame(height: 5)
+                        .frame(maxWidth: .infinity)
+                        Text(entry.byteSummary)
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(theme.secondaryText)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .frame(width: 130, alignment: .trailing)
                     }
-                    .frame(height: 5)
-                    .frame(maxWidth: .infinity)
-                    Text(entry.byteSummary)
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(theme.secondaryText)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .frame(width: 130, alignment: .trailing)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(entry.name). \(entry.done ? "Downloaded" : "Downloading"). \(entry.byteSummary).")
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(entry.name). \(entry.done ? "Downloaded" : "Downloading"). \(entry.byteSummary).")
+                }
             }
+            .frame(maxHeight: 120)
         }
         .padding(10)
         .background(theme.accent.opacity(0.08))
