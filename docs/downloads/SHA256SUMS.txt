@@ -1,1 +1,1 @@
-739e8d1d73b0a43da47bfb634f13fd02da71c3794ea322b0c794d1af81c2447d  KegPilot-2.7.1.zip
+65ef78c41a61d83e87e2c9d515ff9b3daa6121cdbddc57e959fd2b3e4c88f2a6  KegPilot-2.8.zip

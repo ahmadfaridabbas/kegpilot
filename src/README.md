@@ -467,3 +467,7 @@ The download progress bar now shows Homebrew's own byte counter — e.g. `263.1 
 That queue redraws each frame by moving the cursor to column 0 with a CHA control sequence (`ESC[0G`) rather than a bare carriage return, which is why a plain scrollback console previously couldn't render it (the frames piled up or vanished). The console model now translates `ESC[<n>G` to a carriage return before stripping the remaining ANSI (colours, cursor show/hide, synchronized-output `ESC[?2026h/l`, erase-line `ESC[K`), so each frame rewrites a single line in place — exactly like the old single-download bar. The progress parser gained a byte-counter branch (`Downloading X/Y` / `Downloaded X/Y`) that reads brew's real received/total figures (binary units) and the cask/formula name from the status line; these are authoritative, so no `HEAD` request is needed when they're present. The `HEAD`-estimate path remains as a fallback. The interactive `[y/n]` prompt handling is unchanged. Added byte-counter parser tests and verified against a real captured parallel-queue stream.
 
 Optimized arm64 build verified; the built bundle reports version 1.17 (build 19).
+
+## Version 2.8: Large upgrades no longer overflow the panel
+
+The live download list in the console area now has a maximum height (about five rows) and scrolls. Before, upgrading many packages at once (for example 21) made the panel taller than the screen, which cut off the list and covered the Dock. The "Downloading N items" header stays pinned above the scrolling list. No other changes.
