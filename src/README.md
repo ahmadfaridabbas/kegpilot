@@ -471,3 +471,7 @@ Optimized arm64 build verified; the built bundle reports version 1.17 (build 19)
 ## Version 2.8: Large upgrades no longer overflow the panel
 
 The live download list in the console area now has a maximum height (about five rows) and scrolls. Before, upgrading many packages at once (for example 21) made the panel taller than the screen, which cut off the list and covered the Dock. The "Downloading N items" header stays pinned above the scrolling list. No other changes.
+
+## Version 2.8.1: Live download list is visible again
+
+In 2.8 the scrolling download list could collapse to zero height, so the console showed the "Downloading N items" header with no rows under it. The list now has an explicit height based on the number of items (capped at about five rows), so small batches show every row and large ones scroll. No other changes.

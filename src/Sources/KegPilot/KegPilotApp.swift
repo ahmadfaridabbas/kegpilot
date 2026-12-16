@@ -677,6 +677,15 @@ struct LiveDownloads: View {
         return n == 1 ? "Downloading 1 item" : "Downloading \(n) items"
     }
 
+    private static let rowHeight: CGFloat = 16
+    private static let rowSpacing: CGFloat = 7
+    private static let maxListHeight: CGFloat = 120   // ~5 rows, with a hint of the 6th
+    private var listHeight: CGFloat {
+        let n = CGFloat(downloads.count)
+        guard n > 0 else { return 0 }
+        return min(n * Self.rowHeight + (n - 1) * Self.rowSpacing, Self.maxListHeight)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
@@ -726,12 +735,16 @@ struct LiveDownloads: View {
                             .lineLimit(1)
                             .frame(width: 130, alignment: .trailing)
                     }
+                    .frame(height: Self.rowHeight)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(entry.name). \(entry.done ? "Downloaded" : "Downloading"). \(entry.byteSummary).")
                 }
                 }
             }
-            .frame(maxHeight: 120)
+            // A ScrollView has no intrinsic height: with only `maxHeight` it collapses to zero when
+            // the panel is tight, hiding every row. Give it an explicit height derived from the row
+            // count (capped), so small batches fit exactly and large ones scroll.
+            .frame(height: listHeight)
         }
         .padding(10)
         .background(theme.accent.opacity(0.08))
